@@ -35,7 +35,7 @@ body.light{--bg:#e7e9df;--panel:#fff;--panel2:#e8eee6;--text:#202820;--muted:#56
 <div class="modal" id="featuresModal"><div class="modalbox"><h2>✨ قابلیت‌های ویژه</h2><div id="featuresList"></div><button class="primary" onclick="closeFeatures()">باشه</button></div></div>
 <div class="modal" id="powerModal"><div class="modalbox"><h2>⚡ انتخاب قدرت</h2><div id="powerList"></div><button class="primary" onclick="confirmPower()">تأیید قدرت</button></div></div>
 <div id="toast" class="toast hidden"></div>
-<script src="connection.js"></script>
+<script src="connection.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id), app={user:null,game:'snake',mode:'single',screen:'login',color:'#4caf50',timer:null,raf:null,score:0,body:[],dir:'RIGHT',next:'RIGHT',items:[],features:{bombs:true,fastFruits:true,goldenApple:true,chain:true,speedFruit:true,portal:false,rainbowFruit:true,bigStart:false},room:null,isHost:false,selectedPower:null,usedPowers:[],chess:null,chessTurn:'w',chessSeconds:300,chain:0};
 const FEATURE_META={bombs:['💣 بمب‌ها','بمب‌ها امتیاز منفی می‌دهند'],fastFruits:['⚡ میوه‌های سریع','بعضی میوه‌ها زمان محدودی دارند'],goldenApple:['🌟 سیب طلایی','میوه ویژه ۱۰ امتیازی'],chain:['🔗 امتیاز زنجیره‌ای','خوردن پشت‌سرهم امتیاز را چندبرابر می‌کند'],speedFruit:['💨 میوه سرعت','سرعت حرکت را موقتاً افزایش می‌دهد'],portal:['🌀 پورتال','دو نقطه انتقال روی نقشه'],rainbowFruit:['🌈 رنگین‌کمان','میوه کمیاب ۱۵ امتیازی'],bigStart:['🐍 شروع بزرگ‌تر','مار از ابتدا طولانی‌تر است']};
