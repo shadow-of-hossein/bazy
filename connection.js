@@ -1,24 +1,25 @@
 (() => {
   "use strict";
-  const PARENT_ORIGIN = "https://nexora-game.floot.app";
+  const referrer = (() => { try { return new URL(document.referrer).origin; } catch { return ""; } })();
+  const isFlootParent = referrer === "https://nexora-game.floot.app" ||
+    referrer === "https://floot.com" ||
+    (() => { try { return new URL(referrer).hostname.endsWith(".sandbox.floot.app"); } catch { return false; } })();
+  const PARENT_ORIGIN = isFlootParent ? referrer : "";
   let roomCode = null;
   let connectionStatus = "connecting";
   const listeners = new Map();
 
   function emit(name, detail) {
-    (listeners.get(name) || []).forEach((fn) => {
-      try { fn(detail); } catch (error) { console.error(error); }
-    });
+    (listeners.get(name) || []).forEach((fn) => { try { fn(detail); } catch (error) { console.error(error); } });
   }
-
   function post(type, extra = {}) {
-    if (window.parent === window) return false;
+    if (!PARENT_ORIGIN || window.parent === window) return false;
     window.parent.postMessage({ type, ...extra }, PARENT_ORIGIN);
     return true;
   }
 
   window.addEventListener("message", (event) => {
-    if (event.origin !== PARENT_ORIGIN || !event.data || typeof event.data !== "object") return;
+    if (!PARENT_ORIGIN || event.origin !== PARENT_ORIGIN || !event.data || typeof event.data !== "object") return;
     const message = event.data;
     if (message.type === "royal:connection") {
       connectionStatus = message.status || "disconnected";
@@ -62,8 +63,7 @@
     roomCode: () => roomCode
   };
 
-  // Notify the Floot H7 host that the embedded game is ready for its bridge.
-  if (window.parent !== window) {
+  if (PARENT_ORIGIN) {
     const announce = () => post("royal:hello");
     if (document.readyState === "complete") announce();
     else window.addEventListener("load", announce, { once: true });
