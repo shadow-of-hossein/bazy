@@ -8,6 +8,7 @@
     entry: "index.html",
     bridge: "github_floot.js",
     modules: Object.freeze([
+      "floot_connection.js",
       "login.js",
       "list.js",
       "gear.js",
