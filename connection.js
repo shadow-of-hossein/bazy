@@ -1,10 +1,20 @@
 (() => {
   "use strict";
-  const referrer = (() => { try { return new URL(document.referrer).origin; } catch { return ""; } })();
-  const isFlootParent = referrer === "https://nexora-game.floot.app" ||
-    referrer === "https://floot.com" ||
-    (() => { try { return new URL(referrer).hostname.endsWith(".sandbox.floot.app"); } catch { return false; } })();
-  const PARENT_ORIGIN = isFlootParent ? referrer : "";
+  const isAllowedParent = (origin) => {
+    if (origin === "https://nexora-game.floot.app" || origin === "https://floot.com") return true;
+    try { return new URL(origin).hostname.endsWith(".sandbox.floot.app"); } catch { return false; }
+  };
+  const parentCandidate = (() => {
+    try {
+      const ancestor = window.location.ancestorOrigins && window.location.ancestorOrigins[0];
+      if (ancestor && isAllowedParent(ancestor)) return ancestor;
+    } catch {}
+    try {
+      const referrer = new URL(document.referrer).origin;
+      if (isAllowedParent(referrer)) return referrer;
+    } catch {}
+    return "*";
+  })();
   let roomCode = null;
   let connectionStatus = "connecting";
   const listeners = new Map();
@@ -13,13 +23,13 @@
     (listeners.get(name) || []).forEach((fn) => { try { fn(detail); } catch (error) { console.error(error); } });
   }
   function post(type, extra = {}) {
-    if (!PARENT_ORIGIN || window.parent === window) return false;
-    window.parent.postMessage({ type, ...extra }, PARENT_ORIGIN);
+    if (window.parent === window) return false;
+    window.parent.postMessage({ type, ...extra }, parentCandidate);
     return true;
   }
 
   window.addEventListener("message", (event) => {
-    if (!PARENT_ORIGIN || event.origin !== PARENT_ORIGIN || !event.data || typeof event.data !== "object") return;
+    if (!isAllowedParent(event.origin) || !event.data || typeof event.data !== "object") return;
     const message = event.data;
     if (message.type === "royal:connection") {
       connectionStatus = message.status || "disconnected";
@@ -63,9 +73,7 @@
     roomCode: () => roomCode
   };
 
-  if (PARENT_ORIGIN) {
-    const announce = () => post("royal:hello");
-    if (document.readyState === "complete") announce();
-    else window.addEventListener("load", announce, { once: true });
-  }
+  const announce = () => post("royal:hello");
+  if (document.readyState === "complete") announce();
+  else window.addEventListener("load", announce, { once: true });
 })();
